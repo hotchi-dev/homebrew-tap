@@ -21,8 +21,9 @@ the facts, this file holds only what you must or must not do.
 ## Landing
 
 - Land with a PR into `main`, opened with `gh -R hotchi-dev/homebrew-tap`. Push
-  only when asked. This is by discipline: `main` has no ruleset or protection
-  and CI is not a required check (checked 2026-11-10 with `gh api repos/hotchi-dev/homebrew-tap/rulesets`).
+  only when asked. This is by discipline: the live rules on `main` block only
+  deletion and non-fast-forward updates, and CI is not a required check. Read
+  them with `gh api repos/hotchi-dev/homebrew-tap/rules/branches/main`.
 - Never force-push, and never push straight to `main`.
 - Never move Quill's pin (`brew_tap.commit` in `hotchi-dev/quill`
   `manifest/testing.json`) from this repository's work. That is a separate Quill

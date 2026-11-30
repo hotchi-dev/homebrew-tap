@@ -12,7 +12,7 @@ permissions:
   contents: read
 # This repository is public: GitHub-hosted runners are free here, and the org's
 # self-hosted (k3s) runner group must never serve a public repository, so
-# neither job follows vars.CI_RUNNER.
+# no job follows vars.CI_RUNNER.
 jobs:
   deterministic:
     # Offline regeneration from upstream-lock.json must reproduce the committed tap exactly.
@@ -22,12 +22,17 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: python3 -I scripts/generate-tap.py .
       - run: git diff --exit-code
-  # style and audit are independent, so they run as parallel jobs. Each needs
-  # its own brew update and tap. Neither is a required check: main's ruleset
-  # holds only deletion and non-fast-forward rules.
-  style:
+  # style and audit are independent, so they run as parallel matrix legs, each
+  # with its own brew update and tap. fail-fast is off so audit still runs when
+  # style fails.
+  tap-check:
+    name: ${{ matrix.check }}
     runs-on: macos-15
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [style, audit]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       # The runner image may predate DSL used by the upstream casks.
@@ -37,18 +42,5 @@ jobs:
         run: |
           brew tap hotchi-dev/tap "$GITHUB_WORKSPACE"
           brew trust hotchi-dev/tap
-      - name: brew style (per package)
-        run: bash scripts/check-tap.sh style
-  audit:
-    runs-on: macos-15
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Update Homebrew
-        run: brew update
-      - name: Tap this checkout
-        run: |
-          brew tap hotchi-dev/tap "$GITHUB_WORKSPACE"
-          brew trust hotchi-dev/tap
-      - name: brew audit (per package)
-        run: bash scripts/check-tap.sh audit
+      - name: brew ${{ matrix.check }} (per package)
+        run: bash scripts/check-tap.sh ${{ matrix.check }}
