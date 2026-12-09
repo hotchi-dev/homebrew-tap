@@ -36,6 +36,8 @@ if '--refresh' in sys.argv:
             formula(dep)
     for app in manifest['apps'].values():
         s = app['sources'].get('darwin', {})
+        if 'latest_release' in s:
+            continue  # installed from the GitHub release, never from the tap
         if 'brew' in s:
             formula(s['brew'])
         if 'brew_cask' in s:

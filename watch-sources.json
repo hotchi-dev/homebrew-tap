@@ -349,14 +349,5 @@
     "paths": [
       "hotchi-dev/homebrew-tap/Casks/onlyoffice.rb"
     ]
-  },
-  {
-    "id": "t3-code",
-    "kind": "homebrew-cask",
-    "package": "t3-code",
-    "version": "0.1.8",
-    "paths": [
-      "hotchi-dev/homebrew-tap/Casks/t3-code.rb"
-    ]
   }
 ]
